@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descobre o que sabes sobre...</title>
+
+    <!-- CSS -->
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101510;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #1b251d;
+            border: 1px solid #285c36;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #5ee080;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            color: #5ee080;
+            margin: 20px 0;
+        }
+
+        p {
+            color: #c5d5c8;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        .musica {
+            background: #26352a;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .musica audio {
+            width: 100%;
+            height: 40px;
+        }
+
+        .painel {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .painel div {
+            background: #26352a;
+            padding: 12px;
+            border-radius: 8px;
+            flex: 1;
+            color: #5ee080;
+            font-weight: bold;
+        }
+
+        select, button {
+            padding: 13px;
+            border-radius: 8px;
+            border: none;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        select {
+            background: #26352a;
+            color: white;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #36b85b;
+            color: #101510;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #5ee080;
+            transform: scale(1.02);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+        }
+
+        .respostas {
+            display: grid;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .respostas button {
+            background: #26352a;
+            color: white;
+            border: 1px solid #397448;
+        }
+
+        .respostas button:hover:not(:disabled) {
+            background: #365b3d;
+        }
+
+        .correta {
+            background: #16833b !important;
+            color: white !important;
+        }
+
+        .errada {
+            background: #a52c2c !important;
+            color: white !important;
+        }
+
+        #mensagem {
+            font-weight: bold;
+            min-height: 25px;
+        }
+
+        #jogo, #resultado {
+            display: none;
+        }
+
+        #iniciar, #proxima, #reiniciar {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        #proxima {
+            display: none;
+        }
+
+        .barra-fundo {
+            background: #26352a;
+            height: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        #barra {
+            background: #36b85b;
+            height: 100%;
+            width: 100%;
+            transition: width 1s linear;
+        }
+
+        .destaque {
+            color: #5ee080;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .painel {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HTML -->
+    <main class="container">
+
+        <h1>🎮 Descobre o que sabes sobre...</h1>
+
+        <p>
+            Testa os teus conhecimentos sobre computadores,
+            tecnologia e videojogos!
+        </p>
+
+        <div class="musica">
+            <p>🎵 Música do jogo</p>
+            <audio id="musica" controls loop>
+                <source src="musica.mp3" type="audio/mpeg">
+                O teu navegador não suporta áudio.
+            </audio>
+        </div>
+
+        <section id="inicio">
+            <h2>Escolhe a dificuldade</h2>
+
+            <select id="dificuldade">
+                <option value="facil">Fácil</option>
+                <option value="medio">Médio</option>
+                <option value="dificil">Difícil</option>
+            </select>
+
+            <button id="iniciar">Começar jogo</button>
+        </section>
+
+        <section id="jogo">
+
+            <div class="painel">
+                <div>Pontos: <span id="pontos">0</span></div>
+                <div>Tempo: <span id="tempo">15</span>s</div>
+                <div>Pergunta: <span id="numero">1</span></div>
+            </div>
+
+            <div class="barra-fundo">
+                <div id="barra"></div>
+            </div>
+
+            <h2 id="pergunta"></h2>
+
+            <div class="respostas" id="respostas"></div>
+
+            <p id="mensagem" aria-live="polite"></p>
+
+            <button id="proxima">Próxima pergunta</button>
+
+        </section>
+
+        <section id="resultado">
+            <h2>🏆 Fim do jogo!</h2>
+
+            <p>A tua pontuação final foi:</p>
+
+            <p class="destaque" id="total"></p>
+
+            <p id="classificacao"></p>
+
+            <p>O teu recorde: <span id="recorde"></span></p>
+
+            <button id="reiniciar">Jogar novamente</button>
+        </section>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script>
+        const perguntas = {
+            facil: [
+                {
+                    pergunta: "Em que jogo encontramos Creepers?",
+                    respostas: ["Fortnite", "Minecraft", "Roblox", "FIFA"],
+                    correta: 1
+                },
+                {
+                    pergunta: "Que empresa criou a PlayStation?",
+                    respostas: ["Microsoft", "Nintendo", "Sony", "Sega"],
+                    correta: 2
+                },
+                {
+                    pergunta: "Qual é o nome do canalizador da Nintendo?",
+                    respostas: ["Sonic", "Mario", "Luigi", "Kirby"],
+                    correta: 1
+                },
+                {
+                    pergunta: "O que significa CPU?",
+                    respostas: ["Central Processing Unit", "Computer Personal Unit", "Control Program Unit", "Central Power Utility"],
+                    correta: 0
+                }
+            ],
+
+            medio: [
+                {
+                    pergunta: "Qual é a linguagem utilizada para estruturar páginas web?",
+                    respostas: ["CSS", "HTML", "Python", "Java"],
+                    correta: 1
+                },
+                {
+                    pergunta: "O que significa GPU?",
+                    respostas: ["General Processing Unit", "Graphics Processing Unit", "Game Power Utility", "Global Program Unit"],
+                    correta: 1
+                },
+                {
+                    pergunta: "Quem desenvolveu o jogo Minecraft?",
+                    respostas: ["Mojang", "Valve", "Epic Games", "Ubisoft"],
+                    correta: 0
+                },
+                {
+                    pergunta: "Para que serve a memória RAM?",
+                    respostas: ["Armazenamento temporário", "Guardar fotografias permanentemente", "Arrefecer o processador", "Ligar o computador à Internet"],
+                    correta: 0
+                }
+            ],
+
+            dificil: [
+                {
+                    pergunta: "Qual é a linguagem utilizada para criar o núcleo do Linux?",
+                    respostas: ["Java", "C", "HTML", "Ruby"],
+                    correta: 1
+                },
+                {
+                    pergunta: "O que significa SSD?",
+                    respostas: ["Solid State Drive", "System Storage Device", "Super Speed Disk", "Software System Drive"],
+                    correta: 0
+                },
+                {
+                    pergunta: "Qual é o sistema numérico utilizado pelos computadores?",
+                    respostas: ["Decimal", "Hexadecimal", "Binário", "Octal"],
+                    correta: 2
+                },
+                {
+                    pergunta: "Qual é a função principal de um compilador?",
+                    respostas: ["Armazenar ficheiros", "Traduzir código-fonte", "Aumentar a memória RAM", "Criar ligações à Internet"],
+                    correta: 1
+                }
+            ]
+        };
+
+        let pontos = 0;
+        let tempo = 15;
+        let perguntaAtual = 0;
+        let listaPerguntas = [];
+        let intervalo;
+        let respondido = false;
+        let duracao = 15;
+
+        const inicio = document.getElementById("inicio");
+        const jogo = document.getElementById("jogo");
+        const resultado = document.getElementById("resultado");
+        const musica = document.getElementById("musica");
+
+        const botaoIniciar = document.getElementById("iniciar");
+        const botaoProxima = document.getElementById("proxima");
+        const botaoReiniciar = document.getElementById("reiniciar");
+
+        function iniciarJogo() {
+            const nivel = document.getElementById("dificuldade").value;
+
+            pontos = 0;
+            perguntaAtual = 0;
+
+            duracao = nivel === "facil" ? 15 : nivel === "medio" ? 12 : 10;
+
+            listaPerguntas = [...perguntas[nivel]];
+
+            listaPerguntas.sort(() => Math.random() - 0.5);
+
+            document.getElementById("pontos").textContent = pontos;
+
+            inicio.style.display = "none";
+            resultado.style.display = "none";
+            jogo.style.display = "block";
+
+            musica.play().catch(function() {
+                document.getElementById("mensagem").textContent = "Não foi possível iniciar a música. Verifica o ficheiro MP3.";
+            });
+
+            mostrarPergunta();
+        }
+
+        function mostrarPergunta() {
+            if (perguntaAtual >= listaPerguntas.length) {
+                terminarJogo();
+                return;
+            }
+
+            respondido = false;
+            tempo = duracao;
+
+            const atual = listaPerguntas[perguntaAtual];
+
+            document.getElementById("numero").textContent = perguntaAtual + 1;
+            document.getElementById("tempo").textContent = tempo;
+            document.getElementById("pergunta").textContent = atual.pergunta;
+            document.getElementById("mensagem").textContent = "Escolhe a resposta correta!";
+
+            document.getElementById("barra").style.width = "100%";
+
+            const zonaRespostas = document.getElementById("respostas");
+
+            zonaRespostas.innerHTML = "";
+
+            atual.respostas.forEach(function(resposta, indice) {
+                const botao = document.createElement("button");
+
+                botao.textContent = resposta;
+
+                botao.addEventListener("click", function() {
+                    verificarResposta(indice, botao);
+                });
+
+                zonaRespostas.appendChild(botao);
+            });
+
+            botaoProxima.style.display = "none";
+
+            iniciarCronometro();
+        }
+
+        function iniciarCronometro() {
+            clearInterval(intervalo);
+
+            intervalo = setInterval(function() {
+                tempo--;
+
+                document.getElementById("tempo").textContent = tempo;
+
+                document.getElementById("barra").style.width = (tempo / duracao * 100) + "%";
+
+                if (tempo <= 0) {
+                    clearInterval(intervalo);
+                    verificarResposta(-1, null);
+                }
+            }, 1000);
+        }
+
+        function verificarResposta(indice, botao) {
+            if (respondido) {
+                return;
+            }
+
+            respondido = true;
+
+            clearInterval(intervalo);
+
+            const atual = listaPerguntas[perguntaAtual];
+            const botoes = document.querySelectorAll("#respostas button");
+
+            botoes.forEach(function(item, i) {
+                item.disabled = true;
+
+                if (i === atual.correta) {
+                    item.classList.add("correta");
+                }
+            });
+
+            if (indice === atual.correta) {
+                const pontosPorNivel = duracao === 15 ? 1 : duracao === 12 ? 2 : 3;
+
+                pontos += pontosPorNivel;
+
+                document.getElementById("pontos").textContent = pontos;
+
+                document.getElementById("mensagem").textContent = "🎉 Correto! Ganhaste " + pontosPorNivel + " pontos!";
+            } else {
+                if (botao !== null) {
+                    botao.classList.add("errada");
+                }
+
+                document.getElementById("mensagem").textContent = indice === -1 ? "⏰ Tempo esgotado!" : "❌ Resposta errada!";
+            }
+
+            botaoProxima.style.display = "block";
+            botaoProxima.textContent = perguntaAtual === listaPerguntas.length - 1 ? "Ver resultado" : "Próxima pergunta";
+        }
+
+        function terminarJogo() {
+            clearInterval(intervalo);
+
+            musica.pause();
+            musica.currentTime = 0;
+
+            jogo.style.display = "none";
+            resultado.style.display = "block";
+
+            document.getElementById("total").textContent = pontos + " pontos";
+
+            let classificacao = "";
+
+            if (pontos >= 10) {
+                classificacao = "🏆 Extraordinário! És um verdadeiro especialista!";
+            } else if (pontos >= 5) {
+                classificacao = "🥇 Muito bem! Tens bons conhecimentos!";
+            } else {
+                classificacao = "💻 Continua a praticar! Vais melhorar!";
+            }
+
+            document.getElementById("classificacao").textContent = classificacao;
+
+            const chave = "recorde_" + document.getElementById("dificuldade").value;
+
+            let melhor = Number(localStorage.getItem(chave)) || 0;
+
+            if (pontos > melhor) {
+                melhor = pontos;
+                localStorage.setItem(chave, melhor);
+            }
+
+            document.getElementById("recorde").textContent = melhor + " pontos";
+        }
+
+        botaoIniciar.addEventListener("click", iniciarJogo);
+
+        botaoProxima.addEventListener("click", function() {
+            perguntaAtual++;
+            mostrarPergunta();
+        });
+
+        botaoReiniciar.addEventListener("click", function() {
+            resultado.style.display = "none";
+            inicio.style.display = "block";
+        });
+
+    </script>
+
+</body>
+</html>
